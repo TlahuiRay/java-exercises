@@ -61,37 +61,50 @@ public class FlatMapExercise {
         // TODO: 1 - Flatten 'nestedLists' (List<List<String>>) into a single stream
         //           of strings using flatMap
         //           Print each language
+        List<String> list1 = nestedLists.stream().flatMap(List::stream).collect(Collectors.toList());
+        System.out.println(list1);
 
 
         // TODO: 2 - Flatten 'arrayOfArrays' (String[][]) using flatMap with Arrays::stream
         //           Print each color
+        Arrays.stream(arrayOfArrays).flatMap(Arrays::stream).forEach(System.out::println);
 
 
         // TODO: 3 - Use flatMap to get all individual characters from 'words'
         //           Hint: Map each word to a stream of its characters using
         //           word.chars().mapToObj(c -> (char) c)
         //           Print each character
+        words.stream().flatMap(w -> w.chars().mapToObj( c -> (char) c)).forEach(System.out::println);
 
 
         // TODO: 4 - Use flatMap with Optional values:
         //           From 'optionals', extract only the present values using
         //           flatMap(opt -> opt.stream())  or  Optional::stream
         //           Print each name
-
+        optionals.stream().flatMap(Optional::stream).forEach(System.out::println);
 
         // TODO: 5 - Flatten nested objects: from 'departments', get all employees
         //           Use flatMap to go from Department -> stream of Employees
         //           Print each employee's name and salary
-
+        departments.stream().flatMap( d -> d.employees().stream()).forEach(System.out::println);
 
         // TODO: 6 - Use flatMapToInt to flatten 'nestedInts' into a single IntStream
         //           Calculate and print the sum of all numbers
         //           Hint: Arrays.stream(nestedInts).flatMapToInt(Arrays::stream)
+        System.out.println(Arrays.stream(nestedInts).flatMapToInt(Arrays::stream).sum());
 
 
         // TODO: 7 - Combine flatMap with other operations:
         //           From 'departments', get all employees with salary > 75000
         //           Collect their names to a list and print it
+        departments
+                .stream()
+                .flatMap(
+                        d -> d.employees()
+                                .stream()
+                                .filter(e -> e.salary() > 75000)
+                ).forEach(System.out::println);
+
 
     }
 }
