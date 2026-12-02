@@ -33,27 +33,55 @@ public class SummaryStatistics {
         // TODO: 1 - Get IntSummaryStatistics from the 'scores' list
         //           Use mapToInt and summaryStatistics()
         //           Store the result in a variable
+        IntSummaryStatistics scoresStats = scores.stream().mapToInt(score -> score).summaryStatistics();
 
 
         // TODO: 2 - Print the count, sum, min, max, and average from the
         //           IntSummaryStatistics obtained in TODO 1
         //           Use getCount(), getSum(), getMin(), getMax(), getAverage()
+        System.out.println("Count: " + scoresStats.getCount());
+        System.out.println("Sum:"  + scoresStats.getSum());
+        System.out.println("Min: " + scoresStats.getMin());
+        System.out.println("Max: " + scoresStats.getMax());
+        System.out.println("Avg: " + scoresStats.getAverage());
 
 
         // TODO: 3 - Use the Collectors.summarizingInt() collector to get
         //           IntSummaryStatistics for unitsSold from 'sales'
         //           Print the result
-
+        IntSummaryStatistics salesStats = sales
+                .stream()
+                .collect(Collectors.summarizingInt(s-> s.unitsSold()));
+        System.out.println("Count: " + salesStats.getCount());
+        System.out.println("Sum:"  + salesStats.getSum());
+        System.out.println("Min: " + salesStats.getMin());
+        System.out.println("Max: " + salesStats.getMax());
+        System.out.println("Avg: " + salesStats.getAverage());
 
         // TODO: 4 - Create DoubleSummaryStatistics for the sale amounts from 'sales'
         //           Use mapToDouble and summaryStatistics()
         //           Print all the statistics
+        DoubleSummaryStatistics salesStatsDouble =
+                sales.stream().mapToDouble(Sale::amount).summaryStatistics();
 
+        System.out.println("Count: " + salesStatsDouble.getCount());
+        System.out.println("Sum:"  + salesStatsDouble.getSum());
+        System.out.println("Min: " + salesStatsDouble.getMin());
+        System.out.println("Max: " + salesStatsDouble.getMax());
+        System.out.println("Avg: " + salesStatsDouble.getAverage());
 
         // TODO: 5 - Combine two IntSummaryStatistics:
         //           Create stats for 'batch1' and 'batch2' separately,
         //           then use the combine() method to merge them
         //           Print the combined statistics
+        IntSummaryStatistics b1 = batch1.stream().mapToInt(b -> b).summaryStatistics();
+        IntSummaryStatistics b2 = batch1.stream().mapToInt(b -> b).summaryStatistics();
+        b1.combine(b2);
+        System.out.println("Count: " + b1.getCount());
+        System.out.println("Sum:"  + b1.getSum());
+        System.out.println("Min: " + b1.getMin());
+        System.out.println("Max: " + b1.getMax());
+        System.out.println("Avg: " + b1.getAverage());
 
     }
 }

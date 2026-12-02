@@ -1,5 +1,6 @@
 package com.amigoscode._7_streams._7_statistics;
 
+import java.util.Collections;
 import java.util.List;
 import java.util.OptionalDouble;
 import java.util.stream.Collectors;
@@ -37,30 +38,37 @@ public class AverageAndSum {
         // TODO: 1 - Calculate the sum of all student scores
         //           Use mapToInt(Student::score).sum()
         //           Print the result
-
+        System.out.println(students.stream().mapToInt(Student::score).sum());
 
         // TODO: 2 - Calculate the average of all student scores
         //           Use mapToDouble(Student::score).average()
         //           Print the result (remember: average() returns OptionalDouble)
+        System.out.println(students.stream().mapToInt(Student::score).average());
 
 
         // TODO: 3 - Use Collectors.summingInt() to sum all student scores
         //           Print the result
+        System.out.println(students.stream().collect(Collectors.summingInt(Student::score)));
 
 
         // TODO: 4 - Use Collectors.averagingDouble() to average all product prices
         //           Print the result
+        System.out.println(students.stream().collect(Collectors.averagingDouble(Student::score)));
 
 
         // TODO: 5 - Calculate the weighted average of products:
         //           weighted avg = sum(price * quantity) / sum(quantity)
         //           Hint: Use mapToDouble for the numerator and mapToInt for denominator
         //           Print the result
+        double n = products.stream().mapToDouble( p -> p.price() * p.quantity()).sum();
+        double d = products.stream().mapToDouble( p -> p.quantity()).sum();
+        System.out.println("weighted average of product:" +  n / d);
 
 
         // TODO: 6 - Handle an empty stream: calculate the average of 'emptyStudents' scores
         //           Use orElse(0.0) to provide a default value when no elements exist
         //           Print the result
+        System.out.println(emptyStudents.stream().mapToInt(Student::score).average().orElse(0.0));
 
     }
 }
