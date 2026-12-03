@@ -29,28 +29,43 @@ public class JoiningExercise {
         // TODO: 1 - Join 'fruits' with a comma and space separator: ", "
         //           Use Collectors.joining(", ")
         //           Print the result (should be: "Apple, Banana, Cherry, Date, Elderberry")
-
+         String fruitsStr = fruits.stream().collect(Collectors.joining(", "));
+        System.out.println("fruits: " + fruitsStr);
 
         // TODO: 2 - Join 'fruits' with comma separator, and add prefix "[" and suffix "]"
         //           Use Collectors.joining(", ", "[", "]")
         //           Print the result (should be: "[Apple, Banana, Cherry, Date, Elderberry]")
-
+        String fruitsStr2 = fruits.stream().collect(Collectors.joining(", ", "[", "]"));
+        System.out.println("fruits2: " + fruitsStr2);
 
         // TODO: 3 - Join full names from 'people' (firstName + " " + lastName)
         //           with " | " separator
         //           Map each Person to their full name first, then join
         //           Print the result
+        String peopleStr = people
+                .stream()
+                .map(p -> p.firstName() + " " + p.lastName()).collect(Collectors.joining("|"));
+        System.out.println("people: " + peopleStr);
 
 
         // TODO: 4 - Join 'fruits' with a newline separator "\n"
         //           This creates a multi-line string with each fruit on its own line
         //           Print the result
+        String fruitsNL = fruits.stream().collect(Collectors.joining("\n"));
+        System.out.println("fruitsNL: " + fruitsNL);
 
 
         // TODO: 5 - Build a CSV line: join the 'values' list with comma separator
         //           Then do the same for 'headers'
         //           Print the header line first, then the values line
         //           This simulates writing a simple CSV output
+        String csv = values.stream().collect(Collectors.joining(","));
+        String hdrs = headers.stream().collect(Collectors.joining(","));
+        System.out.println(hdrs);
+        System.out.println(csv);
+
+
+
 
     }
 }
