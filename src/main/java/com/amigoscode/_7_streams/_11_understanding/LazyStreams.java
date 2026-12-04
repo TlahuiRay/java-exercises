@@ -23,6 +23,13 @@ public class LazyStreams {
         //           then use findFirst() as terminal operation.
         //           Observe: not all elements are processed! Operations execute per-element.
         //           Print the result.
+        names
+                .stream()
+                .peek(n -> System.out.println("Processing: " + n))
+                .filter(n -> n.length() > 3 )
+                .peek(n -> System.out.println("Processing: " + n))
+                .findFirst()
+                .ifPresent(System.out::println);
 
 
         // TODO: 2 - Demonstrate short-circuiting with findFirst():
@@ -30,6 +37,12 @@ public class LazyStreams {
         //           filter for numbers > 5, then findFirst().
         //           Notice how the stream stops processing once the first match is found.
         //           Print how many elements were actually checked.
+        numbers
+                .stream()
+                .peek(n -> System.out.println("Checking: " + n))
+                .filter(n -> n > 5)
+                .findFirst()
+                .ifPresent(System.out::println);
 
 
         // TODO: 3 - Show that streams can only be consumed once:
@@ -38,6 +51,14 @@ public class LazyStreams {
         //           Then try to call count() again on the same stream.
         //           Wrap the second call in a try-catch for IllegalStateException.
         //           Print the exception message.
+        Stream<List<String>> streamNames = Stream.of(names);
+        System.out.println(streamNames.count());
+        try{
+            System.out.println(streamNames.count());
+        } catch (IllegalStateException e) {
+            System.out.println(e.getMessage());
+        }
+
 
 
         // TODO: 4 - Demonstrate that ordering of operations matters for performance:
@@ -47,6 +68,19 @@ public class LazyStreams {
         //           numbers.stream().map(n -> n * n).filter(n -> n > 25)...
         //           Use peek() to count how many times map executes in each approach.
         //           Both give the same result but the first approach does less work.
+        numbers
+                .stream()
+                .filter(n -> n > 5)
+                .peek(n -> System.out.println("Checking1: " + n))
+                .map(n -> n * n)
+                .forEach((n) -> {});
+
+        numbers
+                .stream()
+                .peek(n -> System.out.println("Checking2: " + n))
+                .map(n -> n * n)
+                .filter(n -> n > 25)
+                .forEach((n) -> {});
 
 
         // TODO: 5 - Show the difference between intermediate and terminal operations:
@@ -55,6 +89,16 @@ public class LazyStreams {
         //           Then add a terminal operation (e.g., collect) to a second pipeline
         //           with a peek that prints "This SHOULD print".
         //           Observe: without a terminal operation, nothing happens!
+        numbers
+                .stream()
+                .filter(n -> n > 5)
+                .peek(n -> System.out.println("This should NOT print"));
+
+        numbers
+                .stream()
+                .filter(n -> n > 5)
+                .peek(n -> System.out.println("This SHOULD print: " + n))
+                .forEach((n) -> {});
 
     }
 }
