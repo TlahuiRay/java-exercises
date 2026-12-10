@@ -18,35 +18,72 @@ class CalculatorTest {
     //  Calculator instance before each test. This ensures tests are independent.
     //  Hint: Write a setUp() method annotated with @BeforeEach that assigns
     //  a new Calculator() to your field.
+    private Calculator calculator;
 
+    @BeforeEach
+    void setUp() {
+        calculator = new Calculator();
+    }
 
     // TODO: 2 - Write a test for the add method using assertEquals.
     //  Annotate it with @Test and @DisplayName("2 + 3 should equal 5").
     //  Call calculator.add(2, 3) and assert the result equals 5.
+    @Test
+    @DisplayName("test for the add method 2 + 3 = 5")
+    void testAddition() {
+        assertEquals(5,calculator.add(2, 3) );
+    }
 
 
     // TODO: 3 - Write a test for the subtract method.
     //  Annotate with @Test and @DisplayName.
     //  Test that calculator.subtract(10, 4) equals 6.
-
+    @Test
+    @DisplayName("test for the subtract method 10 - 4 = 6")
+    void tesSubtraction() {
+        assertEquals(6,calculator.subtract(10, 4) );
+    }
 
     // TODO: 4 - Write a test for the multiply method.
     //  Annotate with @Test and @DisplayName.
     //  Test that calculator.multiply(3, 7) equals 21.
+    @Test
+    @DisplayName("test for the multiply method 3 * 7 = 21")
+    void testMultiplication() {
+        assertEquals(21,calculator.multiply(3,7) );
+    }
+
 
 
     // TODO: 5 - Write a test that verifies dividing by zero throws ArithmeticException.
     //  Use assertThrows(ArithmeticException.class, () -> calculator.divide(10, 0)).
     //  Add a @DisplayName annotation.
-
+    @Test
+    @DisplayName(" test that verifies dividing by zero throws ArithmeticException")
+    void testDivisionByZero() {
+        assertThrows(ArithmeticException.class,
+                () -> calculator.divide(10, 0));
+    }
 
     // TODO: 6 - Write a test using assertNotEquals.
     //  Verify that calculator.add(2, 2) is NOT equal to 5.
     //  Add a @DisplayName annotation.
+    @Test
+    @DisplayName(" Verify that calculator.add(2, 2) is NOT equal to 5")
+    void testNotEquals() {
+        assertNotEquals(5, calculator.add(2, 2));
+    }
+
 
 
     // TODO: 7 - Add @DisplayName annotations to ALL of your tests above (if not done already).
     //  Make the display names descriptive, e.g., "Adding 2 and 3 should return 5".
     //  Then write one more test: verify that calculator.divide(10, 2) equals 5.
+    @Test
+    @DisplayName(" verify that calculator.divide(10, 2) equals 5")
+    void testDivisionBy5() {
+        assertEquals(5, calculator.divide(10, 2));
+    }
+
 
 }
