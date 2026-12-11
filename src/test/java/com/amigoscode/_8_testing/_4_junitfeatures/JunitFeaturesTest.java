@@ -27,28 +27,58 @@ class JunitFeaturesTest {
     //  Create a static method named initAll() annotated with @BeforeAll.
     //  Inside, set testCount = 0 and print "Starting all tests...".
     //  Note: @BeforeAll methods must be static.
-
+    @BeforeAll
+    static void initAll() {
+        testCount = 0;
+        System.out.println("Starting all tests...");
+    }
 
     // TODO: 2 - Use @BeforeEach to set up test data before every test.
     //  Create a method named setUp() annotated with @BeforeEach.
     //  Initialize the items list as a new ArrayList<>().
     //  Add "apple" and "banana" to the list. Increment testCount.
+    @BeforeEach
+    void setUp() {
+        items = new ArrayList<>();
+        items.add("Apple");
+        items.add("Banana");
+        testCount++;
+    }
 
 
     // TODO: 3 - Use @AfterEach to clean up after every test.
     //  Create a method named tearDown() annotated with @AfterEach.
     //  Clear the items list and print "Test #" + testCount + " completed".
+    @AfterEach
+    void tearDown() {
+        items.stream();
+        System.out.println("Test #" + testCount + " completed");
+
+    }
 
 
     // TODO: 4 - Write a test with @DisplayName for a readable name.
     //  Annotate with @Test and @DisplayName("Items list should start with 2 elements").
     //  Assert that items.size() equals 2.
 
+    @Test
+    @DisplayName("Items list should start with 2 elements")
+    void testItemsSize() {
+        assertEquals(2, items.size());
+    }
+
 
     // TODO: 5 - Use @Disabled to skip a test.
     //  Create a test annotated with @Test, @Disabled("Demonstrating disabled test"),
     //  and @DisplayName.
     //  Inside, call fail("This test should not run") so it would fail if it were enabled.
+
+    @Test
+    @Disabled
+    @DisplayName("Demonstrating disabled test")
+    void name() {
+        fail("This test should not run");
+    }
 
 
     // TODO: 6 - Use @Nested to group related tests in an inner class.
@@ -57,6 +87,23 @@ class JunitFeaturesTest {
     //  Inside it, write two tests:
     //    - "Adding an item increases the list size" - add "cherry" and assert size is 3
     //    - "Added item is in the list" - add "date" and assert items.contains("date")
+    @Nested
+    @DisplayName("When adding items")
+    class AddingItems{
+        @Test
+        @DisplayName("Adding an item increases the list size")
+        void Test_Adding_An_Item() {
+            items.add("Cherry");
+            assertEquals(3, items.size());
+        }
+
+        @Test
+        @DisplayName("Added item is in the list")
+        void Test_Added_Item_Is_In_The_List() {
+            items.add("Date");
+            assertTrue(items.contains("Date"));
+        }
+    }
 
 
     // TODO: 7 - Use @RepeatedTest to run the same test 5 times.
@@ -64,11 +111,22 @@ class JunitFeaturesTest {
     //  Give it @DisplayName("Repeated addition test").
     //  Add a random item to the list and verify size is 3.
     //  Hint: @RepeatedTest(value = 5, name = "Repetition {currentRepetition} of {totalRepetitions}")
+    @RepeatedTest(value = 5, name = "Repetition {currentRepetition} of {totalRepetitions}")
+    void Test_Repeated_Addition() {
+        items.add("Horus Heresy");
+        assertEquals(3, items.size());
+
+    }
 
 
     // TODO: 8 - Use @Tag to categorize tests.
     //  Create a test annotated with @Test, @Tag("slow"), and @DisplayName.
     //  Inside, assert that items is not null and not empty.
     //  Tags can be used to include/exclude tests at build time.
-
+    @Test
+    @Tag("slow")
+    @DisplayName("Use @Tag to categorize tests")
+    void Test_With_Tag() {
+        assertTrue(items != null && !items.isEmpty());
+    }
 }
