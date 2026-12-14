@@ -27,6 +27,27 @@ public class ShippingCostCalculator {
      */
     public double calculate(double weight, String destination) {
         // TODO: Students implement this after writing tests first (TDD approach)
-        throw new UnsupportedOperationException("Implement me using TDD!");
+        //throw new UnsupportedOperationException("Implement me using TDD!");
+        if(weight < 0) {
+            throw new IllegalArgumentException("Weight cannot be negative");
+        }
+        if(destination == null) {
+            throw new IllegalArgumentException("Destination cannot be null");
+        }
+
+        if(weight == 0) {
+            return 0.0;
+        }
+
+        if(destination.equals("domestic")) {
+            return weight > 50 ? 5.00 + (weight * 0.50) + 25 : 5.00 + (weight * 0.50);
+        }
+
+        if(destination.equals("international")) {
+            return weight > 50 ? 15.00 + (weight * 1.50) + 25 : 15.00 + (weight * 1.50);
+        }
+
+        return 0;
+
     }
 }
