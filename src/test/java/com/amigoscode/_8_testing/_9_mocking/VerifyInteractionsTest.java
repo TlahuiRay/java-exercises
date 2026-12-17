@@ -39,6 +39,11 @@ class VerifyInteractionsTest {
     //  Create a test where you do NOT call any methods on orderService.
     //  Then verify: verifyNoInteractions(paymentService);
     //  And: verifyNoInteractions(orderRepository);
+    @Test
+    void test_No_Interactions(){
+        verifyNoInteractions(orderRepository);
+        verifyNoInteractions(paymentService);
+    }
 
 
     // TODO: 2 - Use verifyNoMoreInteractions() after verifying known calls.
@@ -48,6 +53,15 @@ class VerifyInteractionsTest {
     //  Verify orderRepository.save was called.
     //  Then call verifyNoMoreInteractions(paymentService, orderRepository)
     //  to ensure no other methods were called.
+    @Test
+    void test_Verify_No_More_Interactions(){
+        when(paymentService.charge(anyString(), anyDouble())).thenReturn(true);
+        Order order = new Order("ORD-1", "CUST-1", 99.99);
+        orderService.placeOrder(order);
+        verify(paymentService).charge(anyString(), anyDouble());
+        verify(orderRepository).save(any(Order.class));
+        verifyNoMoreInteractions(paymentService, orderRepository);
+    }
 
 
     // TODO: 3 - Use times(n) to verify method was called exactly n times.
@@ -55,6 +69,15 @@ class VerifyInteractionsTest {
     //  Place 3 different orders.
     //  Verify: verify(paymentService, times(3)).charge(anyString(), anyDouble());
     //  Verify: verify(orderRepository, times(3)).save(any(Order.class));
+    @Test
+    void test_Verify_Method_Was_Called_Multiple_Times(){
+        when(paymentService.charge(anyString(), anyDouble())).thenReturn(true);
+        orderService.placeOrder(new Order("ORD-1", "CUST-1", 9.99));
+        orderService.placeOrder(new Order("ORD-2", "CUST-2", 99.99));
+        orderService.placeOrder(new Order("ORD-3", "CUST-3", 999.99));
+        verify(paymentService, times(3)).charge(anyString(), anyDouble());
+
+    }
 
 
     // TODO: 4 - Use never() to verify a method was NOT called.
@@ -62,6 +85,13 @@ class VerifyInteractionsTest {
     //  Try to place an order (it should throw RuntimeException).
     //  Verify: verify(orderRepository, never()).save(any(Order.class));
     //  The order should NOT be saved when payment fails.
+    @Test
+    void test_Verify_Method_Is_Never_Called(){
+        when(paymentService.charge(anyString(), anyDouble())).thenReturn(false);
+        assertThrows(RuntimeException.class,
+                () -> orderService.placeOrder(new Order("ORD-1", "CUST-1", 9.99)));
+        verify(orderRepository, never()).save(any(Order.class));
+    }
 
 
     // TODO: 5 - Use atLeast() and atMost() for flexible verification.
@@ -69,6 +99,16 @@ class VerifyInteractionsTest {
     //  Place 3 orders.
     //  Verify: verify(paymentService, atLeast(2)).charge(anyString(), anyDouble());
     //  Verify: verify(paymentService, atMost(5)).charge(anyString(), anyDouble());
+    @Test
+    void test_Verify_AtLeast_AtMost(){
+        when(paymentService.charge(anyString(), anyDouble())).thenReturn(true);
+        orderService.placeOrder(new Order("ORD-1", "CUST-1", 9.99));
+        orderService.placeOrder(new Order("ORD-2", "CUST-2", 99.99));
+        orderService.placeOrder(new Order("ORD-3", "CUST-3", 999.99));
+        verify(paymentService, atLeast(2)).charge(anyString(), anyDouble());
+        verify(paymentService, atMost(5)).charge(anyString(), anyDouble());
+
+    }
 
 
     // TODO: 6 - Verify order of calls using InOrder.
@@ -78,6 +118,14 @@ class VerifyInteractionsTest {
     //  Verify charge was called BEFORE save:
     //  inOrder.verify(paymentService).charge(anyString(), anyDouble());
     //  inOrder.verify(orderRepository).save(any(Order.class));
+    @Test
+    void test_Verify_Order_Calls(){
+        when(paymentService.charge(anyString(), anyDouble())).thenReturn(true);
+        orderService.placeOrder(new Order("ORD-1", "CUST-1", 9.99));
+        InOrder inOrder = inOrder(paymentService, orderRepository);
+        inOrder.verify(paymentService).charge(anyString(), anyDouble());
+        inOrder.verify(orderRepository).save(any(Order.class));
+    }
 
 
     // TODO: 7 - Test that an exception is thrown when payment fails.
@@ -86,5 +134,13 @@ class VerifyInteractionsTest {
     //  Use assertThrows(RuntimeException.class, () -> orderService.placeOrder(order));
     //  Verify the exception message contains "Payment failed".
     //  Verify that orderRepository.save was never called.
+    @Test
+    void test_Exception_Happens_After_Payment_Fails(){
+        when(paymentService.charge(anyString(), anyDouble())).thenReturn(false);
+        RuntimeException ex = assertThrows(RuntimeException.class,
+                () -> orderService.placeOrder(new Order("ORD-1", "CUST-1", 9.99)));
+        assertTrue(ex.getMessage().contains("Payment failed"));
+        verify(orderRepository, never()).save(any(Order.class));
+    }
 
 }
