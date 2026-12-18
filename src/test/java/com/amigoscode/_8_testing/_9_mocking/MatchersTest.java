@@ -34,13 +34,27 @@ class MatchersTest {
     //  Stub paymentService.charge to return true for ANY String and ANY double:
     //  when(paymentService.charge(any(), anyDouble())).thenReturn(true);
     //  Place an order and assert it completes successfully.
-
+    @Test
+    void test_anyMatcher(){
+        when(paymentService.charge(any(),  anyDouble())).thenReturn(true);
+        assertEquals("COMPLETED",
+                orderService.placeOrder(new Order("ORD-1", "CUST-1", 9.99)).getStatus());
+    }
 
     // TODO: 2 - Use anyString() matcher.
     //  Stub paymentService.charge to return true when called with
     //  anyString() for customer ID and eq(99.99) for amount.
     //  Place an order with amount 99.99 and verify it works.
     //  Place another order with a different customer ID but same amount and verify.
+    @Test
+    void test_anyString_Matcher(){
+        when(paymentService.charge(anyString(), eq(99.99))).thenReturn(true);
+        Order order1 = new Order("ORD-1", "CUST-1", 99.99);
+        Order order2 = new Order("ORD-2", "CUST-2", 99.99);
+        assertEquals("COMPLETED", orderService.placeOrder(order1).getStatus());
+        assertEquals("COMPLETED", orderService.placeOrder(order2).getStatus());
+
+    }
 
 
     // TODO: 3 - Use eq() for exact match combined with other matchers.
@@ -48,6 +62,13 @@ class MatchersTest {
     //  Create an order with customerId "VIP-CUSTOMER" and place it.
     //  Assert the order status is "COMPLETED".
     //  Important: When using any matcher in a call, ALL arguments must use matchers.
+    @Test
+    void test_Eq_Matcher(){
+        when(paymentService.charge(eq("VIP-CUSTOMER"), anyDouble()))
+                .thenReturn(true);
+        Order orderVIP = new Order("ORD-1", "VIP-CUSTOMER", 99.99);
+        assertEquals("COMPLETED", orderService.placeOrder(orderVIP).getStatus());
+    }
 
 
     // TODO: 4 - Use argThat() with a custom matcher.
@@ -55,6 +76,14 @@ class MatchersTest {
     //  when(paymentService.charge(anyString(), argThat(amount -> amount > 0)))
     //      .thenReturn(true);
     //  Place an order with a positive amount and verify success.
+    @Test
+    void test_ArgThat_Matcher(){
+        when(paymentService.charge(
+                anyString(), doubleThat(amount -> amount > 0)))
+                .thenReturn(true);
+        Order order = new Order("ORD-1", "CUST-1", 100.00);
+        assertEquals("COMPLETED", orderService.placeOrder(order).getStatus());
+    }
 
 
     // TODO: 5 - Combine matchers in verify().
@@ -62,6 +91,15 @@ class MatchersTest {
     //  verify(paymentService).charge(eq("CUST-1"), argThat(amount -> amount > 50));
     //  verify(orderRepository).save(argThat(order ->
     //      order.getStatus().equals("COMPLETED")));
+    @Test
+    void test_Combine_Matchers(){
+        when(paymentService.charge(anyString(), anyDouble())).thenReturn(true);
+        Order order = new Order("ORD-1", "CUST-1", 100.00);
+        orderService.placeOrder(order);
+        verify(paymentService).charge(eq("CUST-1"), doubleThat(amount -> amount > 50));
+        verify(orderRepository).save(argThat(o ->
+                o.getStatus().equals("COMPLETED")));
+    }
 
 
     // TODO: 6 - Use argument matchers with when() for different return values.
@@ -72,5 +110,17 @@ class MatchersTest {
     //      .thenReturn(false);
     //  Test placing an order with amount 500 (should succeed).
     //  Test placing an order with amount 1500 (should throw RuntimeException).
-
+    @Test
+    void test_Different_Matchers_With_When(){
+        when(paymentService.charge(
+                anyString(), doubleThat(amount -> amount <= 1000)))
+                .thenReturn(true);
+        when(paymentService.charge(
+                anyString(), doubleThat(amount -> amount > 1000)))
+                .thenReturn(false);
+        Order order1 = new Order("ORD-1", "CUST-1", 999.99);
+        Order order2 = new Order("ORD-2", "CUST-2", 1001.00);
+        assertEquals("COMPLETED", orderService.placeOrder(order1).getStatus());
+        assertThrows(RuntimeException.class, () -> orderService.placeOrder(order2));
+    }
 }
