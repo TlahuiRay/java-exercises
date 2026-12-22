@@ -30,7 +30,6 @@ import static org.mockito.Mockito.*;
 class ProductServiceTest {
 
     // --- Inner types for the exercise ---
-
     /**
      * Represents a product in the store.
      */
@@ -41,15 +40,13 @@ class ProductServiceTest {
      * Repository interface for Product persistence.
      */
     interface ProductRepository {
+
         void save(Product product);
-
         Optional<Product> findById(String id);
-
         List<Product> findAll();
-
         void deleteById(String id);
-
         boolean existsById(String id);
+
     }
 
     /**
@@ -88,7 +85,6 @@ class ProductServiceTest {
 
     @Mock
     private ProductRepository productRepository;
-
     private ProductService productService;
 
     @BeforeEach
@@ -103,6 +99,14 @@ class ProductServiceTest {
     //  Assert that laptop.price() equals 999.99.
     //  This is a simple sanity check, no mocking needed.
 
+    @Test
+    void test_assert_product_fields_are_correct(){
+        Product laptop = new Product("P-1", "Laptop", 999.99);
+        assertEquals("P-1", laptop.id());
+        assertEquals("Laptop", laptop.name());
+        assertEquals(999.99, laptop.price());
+    }
+
 
     // TODO: 2 - Mock ProductRepository and test findById returns a product.
     //  Create a product: Product phone = new Product("P-2", "Phone", 699.99);
@@ -110,12 +114,27 @@ class ProductServiceTest {
     //  Call productService.findById("P-2").
     //  Assert the returned product's name is "Phone".
     //  Assert the returned product's price is 699.99.
+    @Test
+    void test_mock_product_repository_findByID(){
+        Product phone = new Product("P-2", "Phone", 699.99);
+        when(productRepository.findById("P-2")).thenReturn(Optional.of(phone));
+        Product byId = productService.findById("P-2");
+        assertEquals("Phone", byId.name());
+        assertEquals(699.99, byId.price());
+    }
 
 
     // TODO: 3 - Test that findById throws when product is not found.
     //  Stub: when(productRepository.findById("MISSING")).thenReturn(Optional.empty());
     //  Assert that productService.findById("MISSING") throws RuntimeException.
     //  Verify the exception message contains "not found".
+    @Test
+    void test_exception_throws_when_product_not_found(){
+        when(productRepository.findById("MISSING")).thenReturn(Optional.empty());
+        RuntimeException ex =
+                assertThrows(RuntimeException.class, () -> productService.findById("MISSING"));
+        assertTrue(ex.getMessage().contains("not found"));
+    }
 
 
     // TODO: 4 - Test that save calls repository.save().
@@ -123,18 +142,38 @@ class ProductServiceTest {
     //  Call productService.save(product).
     //  Verify: verify(productRepository).save(product);
     //  Also verify: verify(productRepository, times(1)).save(any(Product.class));
+    @Test
+    void test_verify_save_call(){
+        Product p1 = new Product("P-5", "SuperProduct", 999.99);
+        productService.save(p1);
+        verify(productRepository).save(p1);
+        verify(productRepository, times(1)).save(any(Product.class));
 
+    }
 
     // TODO: 5 - Test that save with null throws NullPointerException.
     //  Assert that productService.save(null) throws NullPointerException.
     //  Verify that repository.save was never called:
     //  verify(productRepository, never()).save(any());
+    @Test
+    void test_save_with_null_throws_NullPointerEx() {
+        //Arrange – Act – Assert
+        assertThrows(NullPointerException.class, () -> productService.save(null));
+        verify(productRepository, never()).save(any());
+    }
 
 
     // TODO: 6 - Test that delete throws when product does not exist.
     //  Stub: when(productRepository.existsById("MISSING")).thenReturn(false);
     //  Assert that productService.delete("MISSING") throws RuntimeException.
     //  Verify: verify(productRepository, never()).deleteById(anyString());
+    @Test
+    void test_delete_throws_when_product_doesnt_exists() {
+        //Arrange – Act – Assert
+        when(productRepository.existsById("MISSING")).thenReturn(false);
+        assertThrows(RuntimeException.class, () -> productService.delete("MISSING"));
+        verify(productRepository, never()).deleteById(anyString());
+    }
 
 
     // TODO: 7 - Test that delete calls repository.deleteById for existing product.
@@ -143,4 +182,14 @@ class ProductServiceTest {
     //  Verify: verify(productRepository).existsById("P-1");
     //  Verify: verify(productRepository).deleteById("P-1");
 
+    @Test
+    void test_that_delete_calls_repoDeleteByID_for_existing_product() {
+        //Arrange – Act – Assert
+        when(productRepository.existsById("P-1")).thenReturn(true);
+        productService.delete("P-1");
+        verify(productRepository).existsById("P-1");
+        verify(productRepository).deleteById("P-1");
+
+
+    }
 }
